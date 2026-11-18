@@ -1,56 +1,91 @@
+using System.Security.Claims;
+using AutoPartsManagement.Data.Models;
+using AutoPartsManagement.Services.Interfaces;
+using AutoPartsManagement.Services.Models;
 using AutoPartsManagement.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AutoPartsManagement.Web.Controllers;
 
-/// <summary>API cho khung chat trợ lý ở góc màn hình cửa hàng.</summary>
+/// <summary>
+/// API cho khung chat ở góc màn hình cửa hàng. Tin nhắn được lưu trong database
+/// nên khách tải lại trang vẫn thấy, và nhân viên xem / trả lời được ở trang Hộp thư.
+/// </summary>
 public class ChatController : Controller
 {
-    private readonly IChatAssistant _assistant;
+    private const long MaxImageBytes = 5 * 1024 * 1024;
 
-    public ChatController(IChatAssistant assistant)
+    private readonly IChatAssistant _assistant;
+    private readonly IConversationService _conversations;
+
+    public ChatController(IChatAssistant assistant, IConversationService conversations)
     {
         _assistant = assistant;
+        _conversations = conversations;
     }
+
+    private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     public class AskRequest
     {
-        public List<ChatMessage> Messages { get; set; } = new();
+        public string? Message { get; set; }
     }
 
-    // POST: /Chat/Ask   body: { "messages": [ { "role": "user", "content": "..." } ] }
+    // GET: /Chat/History  -> toàn bộ tin của cuộc trò chuyện đang mở
+    [HttpGet]
+    public async Task<IActionResult> History()
+    {
+        var conv = await _conversations.GetOrCreateAsync(UserId, User.Identity?.Name);
+        var messages = await _conversations.GetMessagesAsync(conv.Id);
+        return ToJson(messages, conv.Mode);
+    }
+
+    // GET: /Chat/Poll?after=123  -> tin mới (vd nhân viên vừa trả lời)
+    [HttpGet]
+    public async Task<IActionResult> Poll(int after)
+    {
+        var conv = await _conversations.GetOrCreateAsync(UserId, User.Identity?.Name);
+        var messages = await _conversations.GetMessagesAsync(conv.Id, after);
+        return ToJson(messages, conv.Mode);
+    }
+
+    // POST: /Chat/Ask   body: { "message": "..." }
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ask([FromBody] AskRequest request, CancellationToken ct)
     {
-        var result = await _assistant.AskAsync(request.Messages ?? new(), ct);
-        return ToJson(result);
+        var result = await _assistant.SendAsync(UserId, User.Identity?.Name, request?.Message ?? string.Empty, ct);
+        return ToJson(result.Messages, result.Mode);
     }
 
-    private const long MaxImageBytes = 5 * 1024 * 1024;
-
-    // POST: /Chat/AskImage   (multipart/form-data: image, message)
+    // POST: /Chat/AskImage   (multipart/form-data: image, message, thumb)
     [HttpPost]
     [ValidateAntiForgeryToken]
     [RequestSizeLimit(8_000_000)]
-    public async Task<IActionResult> AskImage(IFormFile? image, string? message, CancellationToken ct)
+    public async Task<IActionResult> AskImage(IFormFile? image, string? message, string? thumb, CancellationToken ct)
     {
-        if (image == null || image.Length == 0)
-            return ToJson(new ChatReply("Bạn chọn ảnh giúp mình nha.", new(), false));
-        if (image.Length > MaxImageBytes)
-            return ToJson(new ChatReply("Ảnh lớn quá (tối đa 5MB), bạn chụp lại hoặc chọn ảnh nhỏ hơn nha.", new(), false));
+        if (image == null || image.Length == 0) return BadRequest(new { error = "Bạn chọn ảnh giúp mình nha." });
+        if (image.Length > MaxImageBytes) return BadRequest(new { error = "Ảnh lớn quá (tối đa 5MB), bạn chọn ảnh nhỏ hơn nha." });
 
         using var ms = new MemoryStream();
         await image.CopyToAsync(ms, ct);
         var bytes = ms.ToArray();
 
         var mediaType = DetectImageType(bytes);
-        if (mediaType == null)
-            return ToJson(new ChatReply("Mình chỉ đọc được ảnh JPG, PNG, WEBP hoặc GIF thôi bạn ơi.", new(), false));
+        if (mediaType == null) return BadRequest(new { error = "Mình chỉ đọc được ảnh JPG, PNG, WEBP hoặc GIF thôi bạn ơi." });
 
         var note = message?.Length > 300 ? message[..300] : message;
-        var result = await _assistant.IdentifyImageAsync(bytes, mediaType, note, ct);
-        return ToJson(result);
+        var result = await _assistant.SendImageAsync(UserId, User.Identity?.Name, bytes, mediaType, note, thumb, ct);
+        return ToJson(result.Messages, result.Mode);
+    }
+
+    // POST: /Chat/Reset  -> đóng cuộc cũ, bắt đầu cuộc trò chuyện mới
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reset()
+    {
+        await _conversations.CloseOpenAsync(UserId);
+        return ToJson(Array.Empty<ChatMessageView>(), ChatMode.Bot);
     }
 
     /// <summary>Xác định loại ảnh theo vài byte đầu file (không tin phần mở rộng / Content-Type).</summary>
@@ -63,22 +98,39 @@ public class ChatController : Controller
         return null;
     }
 
-    private IActionResult ToJson(ChatReply result)
+    private IActionResult ToJson(IEnumerable<ChatMessageView> messages, ChatMode mode)
     {
         return Json(new
         {
-            reply = result.Reply,
-            usedAi = result.UsedAi,
-            products = result.Products.Select(p => new
-            {
-                id = p.Id,
-                name = p.Name,
-                partNumber = p.PartNumber,
-                price = p.Price,
-                stock = p.Stock,
-                imageUrl = p.ImageUrl,
-                url = Url.Action("Detail", "Shop", new { id = p.Id })
-            })
+            mode = mode == ChatMode.Human ? "human" : "bot",
+            messages = messages.Select(m => ToJsonMessage(m, Url))
         });
     }
+
+    /// <summary>Dạng JSON của một tin nhắn, dùng chung cho khung chat khách và hộp thư nhân viên.</summary>
+    public static object ToJsonMessage(ChatMessageView m, IUrlHelper url) => new
+    {
+        id = m.Id,
+        sender = m.Sender switch
+        {
+            ChatSender.Customer => "user",
+            ChatSender.Staff => "staff",
+            ChatSender.System => "system",
+            _ => "bot"
+        },
+        content = m.Content,
+        staffName = m.StaffName,
+        img = m.ImageDataUrl,
+        at = new DateTimeOffset(m.CreatedAt).ToUnixTimeMilliseconds(),
+        products = m.Products.Select(p => new
+        {
+            id = p.Id,
+            name = p.Name,
+            partNumber = p.PartNumber,
+            price = p.Price,
+            stock = p.Stock,
+            imageUrl = p.ImageUrl,
+            url = url.Action("Detail", "Shop", new { id = p.Id })
+        })
+    };
 }

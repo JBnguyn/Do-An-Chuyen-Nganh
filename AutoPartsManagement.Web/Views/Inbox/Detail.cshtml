@@ -1,0 +1,109 @@
+@model ChatConversation
+@{
+    ViewData["Title"] = $"Hội thoại #{Model.Id}";
+    var orders = ViewData["Orders"] as List<Order> ?? new();
+    var state = ViewData["State"] as ChatState ?? new ChatState();
+    var human = Model.Mode == ChatMode.Human;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <a asp-action="Index" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Hộp thư</a>
+        <h2 class="mb-0">@(Model.CustomerName ?? "Khách") <small class="text-muted fs-6">#@Model.Id</small></h2>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge fs-6 @(human ? "bg-primary" : "bg-secondary")" data-inbox-mode>
+            @(human ? "Nhân viên đang chat" : "Bot đang trả lời")
+        </span>
+        @if (human && !Model.IsClosed)
+        {
+            <form method="post" asp-action="ReturnToBot" asp-route-id="@Model.Id">
+                <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-robot"></i> Trả lại cho bot</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card shadow-sm inbox-chat"
+             data-inbox
+             data-messages-url="@Url.Action("Messages", new { id = Model.Id })"
+             data-send-url="@Url.Action("Send", new { id = Model.Id })">
+            <div class="inbox-thread" data-inbox-thread>
+                <div class="text-center text-muted py-5" data-inbox-loading>Đang tải tin nhắn...</div>
+            </div>
+            @if (Model.IsClosed)
+            {
+                <div class="card-footer text-muted small">Khách đã bắt đầu cuộc trò chuyện mới nên cuộc này đã kết thúc.</div>
+            }
+            else
+            {
+                <form class="card-footer d-flex gap-2" method="post" asp-action="Send" asp-route-id="@Model.Id" data-inbox-form>
+                    <textarea name="text" rows="2" maxlength="2000" class="form-control" required
+                              placeholder="Nhắn cho khách... (Enter để gửi, Shift+Enter xuống dòng)" data-inbox-text></textarea>
+                    <button type="submit" class="btn btn-dark px-4"><i class="bi bi-send-fill"></i></button>
+                </form>
+                <div class="px-3 pb-2 small text-muted">
+                    Khi bạn nhắn, bot tạm dừng. Không ai nhắn trong 30 phút thì bot tự trả lời tiếp.
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold"><i class="bi bi-info-circle"></i> Thông tin</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item d-flex justify-content-between"><span>Bắt đầu</span><span>@Format.DateAndTime(Model.CreatedAt)</span></li>
+                @if (!string.IsNullOrEmpty(Model.HandoffReason))
+                {
+                    <li class="list-group-item d-flex justify-content-between"><span>Lý do chuyển</span><span class="text-danger">@Model.HandoffReason</span></li>
+                }
+                @if (!string.IsNullOrEmpty(state.Name) || !string.IsNullOrEmpty(state.Phone))
+                {
+                    <li class="list-group-item"><span class="text-muted">Người nhận:</span> @state.Name - @state.Phone</li>
+                }
+                @if (!string.IsNullOrEmpty(state.Address))
+                {
+                    <li class="list-group-item"><span class="text-muted">Địa chỉ:</span> @state.Address</li>
+                }
+                @if (state.Cart.Count > 0)
+                {
+                    <li class="list-group-item text-warning-emphasis"><i class="bi bi-cart"></i> Đang đặt dở @state.Cart.Sum(l => l.Quantity) sản phẩm trong chat</li>
+                }
+            </ul>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold"><i class="bi bi-receipt"></i> Đơn của khách</div>
+            @if (orders.Count == 0)
+            {
+                <div class="card-body small text-muted">Khách chưa có đơn nào.</div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush small">
+                    @foreach (var o in orders)
+                    {
+                        <a asp-controller="Orders" asp-action="Detail" asp-route-id="@o.Id" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                            <span>
+                                <b>#@o.Id</b> · @o.OrderDate.ToString("dd/MM")
+                                @if (o.Source == OrderSources.Chat)
+                                {
+                                    <i class="bi bi-chat-dots text-muted" title="Đặt qua chat"></i>
+                                }
+                                <br /><span class="text-muted">@Format.Money(o.TotalAmount)</span>
+                            </span>
+                            <span class="badge @OrderUi.Badge(o.Status)">@OrderUi.Label(o.Status)</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/inbox.js" asp-append-version="true"></script>
+}

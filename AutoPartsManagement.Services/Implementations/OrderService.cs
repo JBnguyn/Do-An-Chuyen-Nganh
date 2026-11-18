@@ -74,6 +74,7 @@ public class OrderService : IOrderService
             OrderDate = DateTime.Now,
             CreatedAt = DateTime.Now,
             Status = OrderStatus.Pending,
+            Source = info.Source == OrderSources.Chat ? OrderSources.Chat : OrderSources.Web,
             Notes = string.IsNullOrWhiteSpace(info.Notes) ? null : info.Notes.Trim()
         };
 
@@ -243,7 +244,7 @@ public class OrderService : IOrderService
         return new Notification
         {
             Type = NotificationTypes.NewOrder,
-            Title = $"Đơn hàng mới #{order.Id}",
+            Title = order.Source == OrderSources.Chat ? $"Đơn hàng mới #{order.Id} (đặt qua chat)" : $"Đơn hàng mới #{order.Id}",
             Message = message.Length > 1000 ? message[..997] + "..." : message,
             Link = $"/Orders/Detail/{order.Id}",
             OrderId = order.Id,

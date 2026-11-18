@@ -43,7 +43,10 @@ builder.Services.AddScoped<IMaintenanceService, MaintenanceService>();
 builder.Services.AddScoped<IImportService, ImportService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-builder.Services.AddScoped<IBotSettingService, BotSettingService>(); // MỚI: cấu hình trợ lý chat
+builder.Services.AddScoped<IBotSettingService, BotSettingService>(); // cấu hình trợ lý chat
+builder.Services.AddScoped<IConversationService, ConversationService>(); // lưu hội thoại, chuyển nhân viên
+builder.Services.AddScoped<IChatOrderFlow, ChatOrderFlow>();             // bot chốt đơn, tra đơn trong chat
+builder.Services.AddScoped<IFaqService, FaqService>();                   // câu hỏi thường gặp
 
 // === Trợ lý hỏi đáp (khung chat ở góc màn hình) ===
 // Muốn dùng AI: đặt khóa Anthropic:ApiKey bằng User Secrets (không ghi khóa vào appsettings.json).

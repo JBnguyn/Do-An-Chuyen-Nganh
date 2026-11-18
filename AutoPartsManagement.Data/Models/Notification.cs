@@ -37,4 +37,6 @@ public static class NotificationTypes
     public const string OrderCancelled = "cancel";
     public const string LowStock = "lowstock";
     public const string OutOfStock = "outofstock";
+    /// <summary>Khách trong khung chat cần nhân viên hỗ trợ.</summary>
+    public const string ChatHandoff = "chat";
 }

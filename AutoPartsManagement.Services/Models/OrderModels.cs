@@ -15,4 +15,7 @@ public class CheckoutInfo
     public string Address { get; set; } = string.Empty;
     public string? Email { get; set; }
     public string? Notes { get; set; }
+
+    /// <summary>Nơi đặt: "web" hoặc "chat" (xem OrderSources).</summary>
+    public string Source { get; set; } = AutoPartsManagement.Data.Models.OrderSources.Web;
 }

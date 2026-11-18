@@ -1,7 +1,7 @@
 /* ===== 3H AUTO - Đăng nhập / Đăng ký (phong cách cửa hàng) ===== */
 :root {
-  --shop-red: #d7262b;
-  --shop-red-dark: #b31d22;
+  --shop-red: #4b5563;
+  --shop-red-dark: #374151;
   --shop-ink: #1d2127;
   --shop-muted: #6b7280;
   --shop-bg: #f3f4f6;
@@ -22,7 +22,7 @@ html { font-size: 15px; }
   font-size: .82rem;
   padding: .4rem 0;
 }
-.shop-topbar i { color: #ff8a8e; margin-right: .3rem; }
+.shop-topbar i { color: #d1d5db; margin-right: .3rem; }
 
 /* Header */
 .shop-header {
@@ -87,7 +87,7 @@ html { font-size: 15px; }
   gap: .4rem;
   padding: .5rem .9rem;
   border-radius: .6rem;
-  background: #fff0f0;
+  background: #f3f4f6;
   color: var(--shop-red);
   font-weight: 600;
   text-decoration: none;
@@ -121,7 +121,7 @@ html { font-size: 15px; }
   justify-content: center;
   gap: 1rem;
   padding: 2.5rem 2rem;
-  background: linear-gradient(150deg, #e3373c 0%, #b31d22 70%, #8f1418 100%);
+  background: linear-gradient(150deg, #6b7280 0%, #374151 70%, #8f1418 100%);
   color: #fff;
 }
 .auth-brand-icon {
@@ -148,7 +148,7 @@ html { font-size: 15px; }
 .shop-auth-form .input-group-text { background: #f8f9fa; color: var(--shop-muted); }
 .shop-auth-form .form-control:focus {
   border-color: var(--shop-red);
-  box-shadow: 0 0 0 .2rem rgba(215, 38, 43, .15);
+  box-shadow: 0 0 0 .2rem rgba(75,85,99, .15);
 }
 
 .btn-brand { background: var(--shop-red); border-color: var(--shop-red); color: #fff; font-weight: 600; }
@@ -173,7 +173,7 @@ html { font-size: 15px; }
 .shop-footer h6 { color: #fff; font-weight: 700; margin-bottom: .75rem; }
 .shop-footer ul { list-style: none; padding: 0; margin: 0; }
 .shop-footer li { padding: .2rem 0; }
-.shop-footer li i { color: #ff8a8e; margin-right: .35rem; }
+.shop-footer li i { color: #d1d5db; margin-right: .35rem; }
 .shop-copy { border-top: 1px solid rgba(255, 255, 255, .1); margin-top: 1.5rem; padding-top: 1rem; font-size: .8rem; text-align: center; }
 
 @media (max-width: 767.98px) {

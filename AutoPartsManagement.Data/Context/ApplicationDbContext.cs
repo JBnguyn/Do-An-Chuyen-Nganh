@@ -28,6 +28,9 @@ public class ApplicationDbContext : IdentityDbContext
     public DbSet<MaintenanceRecord> MaintenanceRecords { get; set; }
     public DbSet<Notification> Notifications { get; set; }
     public DbSet<BotSetting> BotSettings { get; set; }
+    public DbSet<ChatConversation> ChatConversations { get; set; }
+    public DbSet<ConversationMessage> ConversationMessages { get; set; }
+    public DbSet<Faq> Faqs { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -172,6 +175,23 @@ public class ApplicationDbContext : IdentityDbContext
             entity.HasIndex(n => new { n.IsRead, n.CreatedAt });
         });
 
+        // === Cấu hình bảng hội thoại chat ===
+        modelBuilder.Entity<ChatConversation>(entity =>
+        {
+            // Tìm cuộc đang mở của khách; hộp thư nhân viên sắp theo tin mới nhất
+            entity.HasIndex(c => new { c.UserId, c.IsClosed });
+            entity.HasIndex(c => new { c.NeedsAttention, c.LastMessageAt });
+        });
+
+        modelBuilder.Entity<ConversationMessage>(entity =>
+        {
+            // Xóa cuộc trò chuyện thì xóa luôn tin nhắn
+            entity.HasOne(m => m.Conversation)
+                .WithMany(c => c.Messages)
+                .HasForeignKey(m => m.ConversationId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
         // === Đặt tên bảng theo snake_case / quy ước ===
         modelBuilder.Entity<Category>().ToTable("Categories");
         modelBuilder.Entity<Brand>().ToTable("Brands");
@@ -185,5 +205,8 @@ public class ApplicationDbContext : IdentityDbContext
         modelBuilder.Entity<UserVehicle>().ToTable("UserVehicles");
         modelBuilder.Entity<MaintenanceRecord>().ToTable("MaintenanceRecords");
         modelBuilder.Entity<Notification>().ToTable("Notifications");
+        modelBuilder.Entity<ChatConversation>().ToTable("ChatConversations");
+        modelBuilder.Entity<ConversationMessage>().ToTable("ConversationMessages");
+        modelBuilder.Entity<Faq>().ToTable("Faqs");
     }
 }

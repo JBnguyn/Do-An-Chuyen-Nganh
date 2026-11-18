@@ -1,8 +1,8 @@
 /* ===== 3H AUTO - giao diện cửa hàng ===== */
 :root {
-  --shop-red: #d7262b;
-  --shop-red-dark: #b31d22;
-  --shop-red-soft: #fff0f0;
+  --shop-red: #4b5563;      /* màu chủ đạo: xám (giữ tên biến cũ để không phải sửa nhiều chỗ) */
+  --shop-red-dark: #374151;
+  --shop-red-soft: #f3f4f6;
   --shop-ink: #1d2127;
   --shop-muted: #6b7280;
   --shop-line: #e5e7eb;
@@ -15,7 +15,7 @@ body.shop { background: var(--shop-bg); color: var(--shop-ink); }
 
 /* ---------- Thanh trên cùng ---------- */
 .shop-topbar { background: var(--shop-ink); color: rgba(255,255,255,.85); font-size: .82rem; padding: .4rem 0; }
-.shop-topbar i { color: #ff8a8e; margin-right: .3rem; }
+.shop-topbar i { color: #d1d5db; margin-right: .3rem; }
 
 /* ---------- Header ---------- */
 .shop-header { background: #fff; padding: .9rem 0; }
@@ -64,7 +64,7 @@ body.shop { background: var(--shop-bg); color: var(--shop-ink); }
 
 /* ---------- Banner trang chủ ---------- */
 .shop-hero { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
-.shop-hero-main { position: relative; overflow: hidden; border-radius: 1rem; padding: 2.5rem; color: #fff; background: radial-gradient(circle at 90% 10%, rgba(255,255,255,.12), transparent 40%), linear-gradient(135deg, #e3373c 0%, #b31d22 60%, #7d1014 100%); }
+.shop-hero-main { position: relative; overflow: hidden; border-radius: 1rem; padding: 2.5rem; color: #fff; background: radial-gradient(circle at 90% 10%, rgba(255,255,255,.12), transparent 40%), linear-gradient(135deg, #6b7280 0%, #374151 60%, #7d1014 100%); }
 .shop-hero-main h1 { font-weight: 800; font-size: 2.3rem; line-height: 1.2; max-width: 32rem; position: relative; z-index: 1; }
 .shop-hero-main p { color: rgba(255,255,255,.88); max-width: 30rem; position: relative; z-index: 1; }
 .shop-hero-gear { position: absolute; right: -3rem; bottom: -5rem; font-size: 18rem; line-height: 1; color: rgba(255,255,255,.08); pointer-events: none; }
@@ -203,7 +203,7 @@ body.shop { background: var(--shop-bg); color: var(--shop-ink); }
 .shop-footer li { padding: .2rem 0; }
 .shop-footer a { color: rgba(255,255,255,.7); }
 .shop-footer a:hover { color: #fff; }
-.shop-footer li i { color: #ff8a8e; margin-right: .35rem; }
+.shop-footer li i { color: #d1d5db; margin-right: .35rem; }
 .shop-copy { border-top: 1px solid rgba(255,255,255,.1); margin-top: 1.5rem; padding-top: 1rem; font-size: .8rem; text-align: center; }
 
 /* ---------- Điện thoại / máy tính bảng ---------- */
@@ -248,14 +248,14 @@ body.shop { background: var(--shop-bg); color: var(--shop-ink); }
 
 /* ---------- Khung chat trợ lý ---------- */
 .chat-widget { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1050; }
-.chat-fab { display: inline-flex; align-items: center; gap: .5rem; border: 0; border-radius: 999px; padding: .8rem 1.15rem; background: var(--shop-red); color: #fff; font-weight: 700; box-shadow: 0 .6rem 1.5rem rgba(215,38,43,.35); }
+.chat-fab { display: inline-flex; align-items: center; gap: .5rem; border: 0; border-radius: 999px; padding: .8rem 1.15rem; background: var(--shop-red); color: #fff; font-weight: 700; box-shadow: 0 .6rem 1.5rem rgba(75,85,99,.35); }
 .chat-fab i { font-size: 1.35rem; }
 .chat-fab:hover { background: var(--shop-red-dark); }
 .chat-widget.open .chat-fab { display: none; }
 
 .chat-panel { display: flex; flex-direction: column; width: 380px; max-width: calc(100vw - 2rem); height: 560px; max-height: calc(100vh - 2.5rem); background: #fff; border-radius: 1rem; overflow: hidden; box-shadow: 0 1rem 3rem rgba(16,24,40,.25); }
 .chat-panel[hidden] { display: none; }
-.chat-head { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: linear-gradient(135deg, #e3373c, #b31d22); color: #fff; }
+.chat-head { display: flex; align-items: center; gap: .6rem; padding: .8rem 1rem; background: linear-gradient(135deg, #6b7280, #374151); color: #fff; }
 .chat-head small { display: block; opacity: .85; font-size: .78rem; }
 .chat-avatar { width: 2.3rem; height: 2.3rem; border-radius: 50%; background: rgba(255,255,255,.2); display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; }
 .chat-icon { border: 0; background: transparent; color: #fff; width: 2rem; height: 2rem; border-radius: .5rem; }
@@ -279,6 +279,16 @@ body.shop { background: var(--shop-bg); color: var(--shop-ink); }
 
 .chat-day { display: flex; align-items: center; gap: .6rem; font-size: .75rem; color: var(--shop-muted); }
 .chat-day::before, .chat-day::after { content: ""; flex: 1; height: 1px; background: var(--shop-line); }
+
+/* Tin của nhân viên, dòng thông báo hệ thống, số tin mới trên nút chat */
+.chat-msg.staff .chat-bubble { background: #eef5ff; border-color: #b9d4ff; }
+.chat-staff-name { font-size: .72rem; font-weight: 600; color: #1d5fbf; margin: 0 0 .2rem .3rem; }
+.chat-system { align-self: center; font-size: .75rem; color: var(--shop-muted); text-align: center; }
+.chat-system span { display: inline-block; padding: .2rem .7rem; background: #f1f3f5; border-radius: 999px; }
+.chat-widget.human .chat-head { background: linear-gradient(135deg, #2f74d8, #1d4f9e); }
+.chat-fab { position: relative; }
+.chat-fab-badge { position: absolute; top: -.3rem; right: -.3rem; min-width: 1.3rem; height: 1.3rem; padding: 0 .3rem; border-radius: 999px; background: #1d5fbf; color: #fff; font-size: .72rem; line-height: 1.3rem; text-align: center; border: 2px solid #fff; }
+.chat-fab-badge[hidden] { display: none; }
 
 .chat-orders { display: flex; align-items: center; gap: .4rem; padding: .45rem 1rem; background: #fff; border-bottom: 1px solid var(--shop-line); font-size: .8rem; overflow-x: auto; white-space: nowrap; }
 .chat-orders-title { color: var(--shop-muted); }
@@ -325,7 +335,7 @@ body.shop { background: var(--shop-bg); color: var(--shop-ink); }
 .mt-hero { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: center; padding: 1.5rem; margin-bottom: 1.5rem; border-radius: 1rem; color: #fff; background: radial-gradient(circle at 90% 10%, rgba(255,255,255,.12), transparent 40%), linear-gradient(135deg, var(--shop-ink), #343a40); }
 .mt-hero h2 { font-weight: 800; font-size: 1.6rem; }
 .mt-odo { font-size: 2.2rem; font-weight: 800; letter-spacing: .02em; }
-.mt-odo i { color: #ff8a8e; }
+.mt-odo i { color: #d1d5db; }
 .mt-odo span { font-size: 1rem; font-weight: 600; opacity: .7; }
 .mt-hero-side { min-width: 240px; }
 .mt-km-form label { opacity: .75; }

@@ -11,6 +11,7 @@ public static class NotificationUi
         NotificationTypes.OrderCancelled => "bi-x-circle-fill",
         NotificationTypes.LowStock => "bi-exclamation-triangle-fill",
         NotificationTypes.OutOfStock => "bi-box-seam-fill",
+        NotificationTypes.ChatHandoff => "bi-chat-dots-fill",
         _ => "bi-bell-fill"
     };
 
@@ -20,6 +21,7 @@ public static class NotificationUi
         NotificationTypes.OrderCancelled => "notif-type-cancel",
         NotificationTypes.LowStock => "notif-type-low",
         NotificationTypes.OutOfStock => "notif-type-out",
+        NotificationTypes.ChatHandoff => "notif-type-order",
         _ => ""
     };
 

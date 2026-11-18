@@ -26,7 +26,17 @@ public class Order
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+    /// <summary>Nơi khách đặt: "web" (trang Đặt hàng) hoặc "chat" (đặt trong khung chat), xem <see cref="OrderSources"/>.</summary>
+    [StringLength(20)]
+    public string Source { get; set; } = OrderSources.Web;
+
     // Navigation properties
     public virtual Customer? Customer { get; set; }
     public virtual ICollection<OrderDetail> OrderDetails { get; set; } = new List<OrderDetail>();
+}
+
+public static class OrderSources
+{
+    public const string Web = "web";
+    public const string Chat = "chat";
 }
