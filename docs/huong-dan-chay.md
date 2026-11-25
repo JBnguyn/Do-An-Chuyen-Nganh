@@ -25,8 +25,8 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ## Tài khoản mẫu
 
-Tài khoản Admin/User mẫu được tạo trong `AutoPartsManagement.Web/Identity/IdentitySeeder.cs`.
+Tài khoản Admin/User mẫu được tạo trong `web/Identity/IdentitySeeder.cs`.
 
 ## Trang giới thiệu
 
-Trang giới thiệu tĩnh nằm ở `Do-An-Chuyen-Nganh-main/index.html` (mở trực tiếp bằng trình duyệt).
+Trang giới thiệu tĩnh nằm ở `landing/index.html` (bản cũ: `landing/index-ban-cu.html`) (mở trực tiếp bằng trình duyệt).

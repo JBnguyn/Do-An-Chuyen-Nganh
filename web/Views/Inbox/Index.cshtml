@@ -1,0 +1,88 @@
+@model PagedResult<ChatConversation>
+@{
+    ViewData["Title"] = "Hộp thư";
+    var filter = ViewData["Filter"] as InboxFilter? ?? InboxFilter.All;
+    var search = ViewData["Search"] as string;
+    var waiting = ViewData["WaitingCount"] as int? ?? 0;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0"><i class="bi bi-chat-square-text"></i> Hộp thư khách hàng</h2>
+    <form method="get" class="d-flex gap-2">
+        <input type="hidden" name="filter" value="@filter" />
+        <input type="search" name="search" value="@search" class="form-control" placeholder="Tìm tên khách, nội dung, #mã" />
+        <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+</div>
+
+<ul class="nav nav-pills mb-3 gap-1">
+    <li class="nav-item">
+        <a class="nav-link @(filter == InboxFilter.All ? "active" : "")" asp-action="Index">Tất cả</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(filter == InboxFilter.NeedsAttention ? "active" : "")" asp-action="Index" asp-route-filter="@InboxFilter.NeedsAttention">
+            Chờ nhân viên <span class="badge bg-danger ms-1">@waiting</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(filter == InboxFilter.Human ? "active" : "")" asp-action="Index" asp-route-filter="@InboxFilter.Human">Nhân viên đang chat</a>
+    </li>
+</ul>
+
+@if (Model.TotalCount == 0)
+{
+    <div class="card card-body text-center text-muted py-5">
+        <i class="bi bi-chat-square-dots fs-1 mb-2"></i>
+        @(filter == InboxFilter.NeedsAttention ? "Không có khách nào đang chờ nhân viên." : "Chưa có cuộc trò chuyện nào.")
+    </div>
+}
+else
+{
+    <div class="list-group shadow-sm inbox-list">
+        @foreach (var c in Model.Items)
+        {
+            <a asp-action="Detail" asp-route-id="@c.Id" class="list-group-item list-group-item-action inbox-row @(c.NeedsAttention ? "is-waiting" : "")">
+                <span class="inbox-avatar @(c.Mode == ChatMode.Human ? "human" : "")">
+                    <i class="bi @(c.Mode == ChatMode.Human ? "bi-person-badge" : "bi-robot")"></i>
+                </span>
+                <span class="flex-grow-1 min-w-0">
+                    <span class="d-flex justify-content-between gap-2">
+                        <b class="text-truncate">@(c.CustomerName ?? "Khách") <small class="text-muted fw-normal">#@c.Id</small></b>
+                        <small class="text-muted text-nowrap" title="@c.LastMessageAt.ToString("dd/MM/yyyy HH:mm")">@NotificationUi.TimeAgo(c.LastMessageAt)</small>
+                    </span>
+                    <span class="d-flex flex-wrap gap-1 mt-1">
+                        @if (c.Channel == ChatChannel.Zalo)
+                        {
+                            <span class="badge bg-info text-dark"><i class="bi bi-chat-dots"></i> Zalo</span>
+                        }
+                        @if (c.NeedsAttention)
+                        {
+                            <span class="badge bg-danger"><i class="bi bi-exclamation-circle"></i> Chờ nhân viên</span>
+                        }
+                        @if (c.Mode == ChatMode.Human)
+                        {
+                            <span class="badge bg-primary">Nhân viên đang chat</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">Bot trả lời</span>
+                        }
+                        @if (c.IsClosed)
+                        {
+                            <span class="badge bg-light text-dark border">Đã kết thúc</span>
+                        }
+                        @if (!string.IsNullOrEmpty(c.HandoffReason))
+                        {
+                            <small class="text-muted">@c.HandoffReason</small>
+                        }
+                    </span>
+                </span>
+                @if (c.UnreadForStaff > 0)
+                {
+                    <span class="badge rounded-pill bg-danger align-self-center">@c.UnreadForStaff</span>
+                }
+            </a>
+        }
+    </div>
+    <partial name="_Pagination" model="Model" />
+}

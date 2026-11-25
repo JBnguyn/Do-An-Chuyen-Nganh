@@ -1,0 +1,134 @@
+@model PagedResult<UserRow>
+@{
+    ViewData["Title"] = "Quản lý tài khoản";
+    var filter = ViewData["Filter"] as UserFilter? ?? UserFilter.All;
+    var search = ViewData["Search"] as string;
+    var counts = ViewData["Counts"] as Dictionary<UserFilter, int> ?? new();
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+
+    string Tab(UserFilter f) => f == filter ? "active" : "";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h2 class="mb-0"><i class="bi bi-people"></i> Quản lý tài khoản</h2>
+</div>
+
+<ul class="nav nav-pills mb-3 gap-1">
+    <li class="nav-item"><a class="nav-link @Tab(UserFilter.All)" asp-route-filter="All" asp-route-search="@search">Tất cả <span class="badge bg-secondary">@counts.GetValueOrDefault(UserFilter.All)</span></a></li>
+    <li class="nav-item"><a class="nav-link @Tab(UserFilter.Customers)" asp-route-filter="Customers" asp-route-search="@search">Khách hàng</a></li>
+    <li class="nav-item"><a class="nav-link @Tab(UserFilter.Admins)" asp-route-filter="Admins" asp-route-search="@search">Quản trị <span class="badge bg-secondary">@counts.GetValueOrDefault(UserFilter.Admins)</span></a></li>
+    <li class="nav-item"><a class="nav-link @Tab(UserFilter.Locked)" asp-route-filter="Locked" asp-route-search="@search">Đang khóa <span class="badge bg-danger">@counts.GetValueOrDefault(UserFilter.Locked)</span></a></li>
+</ul>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="filter" value="@filter" />
+    <div class="col-sm-8 col-md-6">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="search" value="@search" class="form-control" placeholder="Tìm theo tên đăng nhập, email, số điện thoại..." />
+            <button class="btn btn-primary" type="submit">Tìm</button>
+        </div>
+    </div>
+</form>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Tài khoản</th>
+                    <th>Liên hệ</th>
+                    <th class="text-center">Đơn hàng</th>
+                    <th class="text-center">Xe</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end" style="width:170px">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Items.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-center text-muted py-4">Không có tài khoản nào.</td></tr>
+                }
+                @foreach (var r in Model.Items)
+                {
+                    var u = r.User;
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@u.Id" class="fw-semibold text-decoration-none">@u.UserName</a>
+                            @if (r.IsAdmin)
+                            {
+                                <span class="badge bg-dark ms-1">Admin</span>
+                            }
+                            @if (r.Activity.CustomerName != null)
+                            {
+                                <div class="small text-muted">@r.Activity.CustomerName</div>
+                            }
+                        </td>
+                        <td class="small">
+                            @(u.Email ?? "")
+                            <div>@(u.PhoneNumber ?? r.Activity.Phone ?? "")</div>
+                        </td>
+                        <td class="text-center">
+                            @r.Activity.Orders
+                            @if (r.Activity.TotalSpent > 0)
+                            {
+                                <div class="small text-muted">@Format.Money(r.Activity.TotalSpent)</div>
+                            }
+                        </td>
+                        <td class="text-center">
+                            @r.Activity.Vehicles
+                            @if (r.Activity.ZaloLinked)
+                            {
+                                <span class="badge bg-info text-dark" title="Đã liên kết Zalo">Zalo</span>
+                            }
+                        </td>
+                        <td>
+                            @if (r.IsLocked)
+                            {
+                                <span class="badge bg-danger"><i class="bi bi-lock-fill"></i> Đang khóa</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Hoạt động</span>
+                            }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary" title="Xem / sửa"><i class="bi bi-pencil"></i></a>
+                            @if (!r.Protected)
+                            {
+                                if (r.IsLocked)
+                                {
+                                    <form asp-action="Unlock" asp-route-id="@u.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline">
+                                        <button class="btn btn-sm btn-outline-success" title="Mở khóa"><i class="bi bi-unlock"></i></button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Lock" asp-route-id="@u.Id" asp-route-returnUrl="@returnUrl" method="post" class="d-inline"
+                                          data-confirm="Khóa tài khoản @u.UserName? Tài khoản sẽ không đăng nhập được.">
+                                        <button class="btn btn-sm btn-outline-warning" title="Khóa"><i class="bi bi-lock"></i></button>
+                                    </form>
+                                }
+                                <form asp-action="Delete" asp-route-id="@u.Id" method="post" class="d-inline"
+                                      data-confirm="Xóa vĩnh viễn tài khoản @u.UserName? Xe, lịch bảo dưỡng, hội thoại chat và liên kết Zalo sẽ bị xóa; đơn hàng được giữ lại trong lịch sử bán hàng. Không thể hoàn tác.">
+                                    <button class="btn btn-sm btn-outline-danger" title="Xóa"><i class="bi bi-trash"></i></button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_Pagination" model="Model" />
+
+@section Scripts {
+    <script>
+        // Hỏi lại trước khi khóa / xóa (nội dung câu hỏi lấy từ data-confirm, an toàn với tên có dấu nháy)
+        document.querySelectorAll('form[data-confirm]').forEach(function (f) {
+            f.addEventListener('submit', function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
+        });
+    </script>
+}

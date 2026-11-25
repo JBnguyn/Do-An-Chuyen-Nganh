@@ -1,0 +1,176 @@
+@model AutoPartsManagement.Web.Controllers.ZaloPageModel
+@{
+    ViewData["Title"] = "Kết nối Zalo";
+    var conn = Model.Connection;
+}
+
+<h2 class="mb-1"><i class="bi bi-chat-dots"></i> Kết nối bot Zalo</h2>
+<p class="text-muted mb-3">
+    Khách nhắn cho bot Zalo (tạo bằng Zalo Bot Manager) sẽ được chính bot này trả lời, theo
+    <a asp-controller="BotSettings" asp-action="Index">Cấu hình bot</a>. Tin của khách Zalo hiện ở
+    <a asp-controller="Inbox" asp-action="Index">Hộp thư</a>, nhân viên trả lời ở đó thì tin được gửi sang Zalo.
+</p>
+
+<div style="max-width:860px">
+    @if (conn != null)
+    {
+        <div class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold d-flex justify-content-between align-items-center">
+                <span>Bot đang kết nối</span>
+                @if (Model.Bot != null)
+                {
+                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Hoạt động</span>
+                }
+                else
+                {
+                    <span class="badge bg-danger"><i class="bi bi-x-circle"></i> Lỗi</span>
+                }
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item">
+                    <i class="bi bi-robot"></i> <b>@(Model.Bot?.Name ?? conn.BotName ?? "Bot Zalo")</b>
+                    @if (Model.Bot != null)
+                    {
+                        <small class="text-muted">· @Model.Bot.AccountName · @Model.Bot.AccountType</small>
+                    }
+                    @if (Model.BotError != null)
+                    {
+                        <div class="small text-danger">@Model.BotError</div>
+                    }
+                </li>
+                <li class="list-group-item">
+                    Webhook: <code>@(conn.WebhookUrl ?? "chưa có địa chỉ")</code>
+                    @if (conn.WebhookRegisteredAt is { } at)
+                    {
+                        <small class="text-success ms-1"><i class="bi bi-check"></i> đăng ký lúc @at.ToString("dd/MM/yyyy HH:mm")</small>
+                    }
+                    else if (conn.FromDatabase)
+                    {
+                        <small class="text-danger ms-1">chưa đăng ký được</small>
+                    }
+                </li>
+                @if (!conn.FromDatabase)
+                {
+                    <li class="list-group-item small text-muted">
+                        Đang dùng cấu hình trong User Secrets (Zalo:BotToken). Kết nối bằng form bên dưới để quản lý ngay trên trang này.
+                    </li>
+                }
+            </ul>
+        </div>
+
+        @if (conn.FromDatabase)
+        {
+            <form asp-action="UpdateUrl" method="post" class="card shadow-sm mb-3">
+                <div class="card-header fw-semibold">Đổi địa chỉ / đăng ký lại webhook</div>
+                <div class="card-body">
+                    <label class="form-label" for="publicBaseUrlUpdate">Địa chỉ https công khai của web</label>
+                    <div class="input-group">
+                        <input class="form-control font-monospace" id="publicBaseUrlUpdate" name="publicBaseUrl"
+                               value="@Model.PublicBaseUrl" placeholder="https://xxxx.ngrok-free.app" required />
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-arrow-repeat"></i> Đăng ký lại</button>
+                    </div>
+                    <div class="form-text">ngrok đổi link (mỗi lần chạy lại bản miễn phí) thì dán link mới vào đây.</div>
+                </div>
+            </form>
+
+            <form asp-action="SaveChatLink" method="post" class="card shadow-sm mb-3">
+                <div class="card-header fw-semibold">Nút "Chat qua Zalo" trên web</div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2">
+                        Khách không muốn chat trên web thì bấm nút này để mở thẳng cuộc trò chuyện với bot trên Zalo
+                        (điện thoại mở app Zalo). Lấy link: trên Zalo mở chat với bot → bấm tên bot → <b>Chia sẻ</b> → <b>Sao chép link</b>.
+                    </p>
+                    <label class="form-label" for="chatLink">Link chat Zalo của bot</label>
+                    <div class="input-group">
+                        <input class="form-control font-monospace" id="chatLink" name="chatLink" value="@conn.ChatLink"
+                               placeholder="https://zalo.me/..." />
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Lưu</button>
+                        @if (!string.IsNullOrEmpty(conn.ChatLink))
+                        {
+                            <a class="btn btn-outline-secondary" href="@conn.ChatLink" target="_blank" rel="noopener">Thử mở</a>
+                        }
+                    </div>
+                    <div class="form-text">Để trống rồi bấm Lưu để ẩn nút.</div>
+                </div>
+            </form>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header fw-semibold">Nhắc bảo dưỡng qua Zalo</div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2">
+                        Hệ thống ước tính ngày tới hạn của từng hạng mục (theo số km xe chạy mỗi ngày) và nhắn khách đã liên kết Zalo
+                        <b>một lần, trước khoảng 1 tuần</b>, kèm phụ tùng hợp xe. Mỗi xe tối đa một tin mỗi tuần, khách không bị nhắn hằng ngày.
+                        Hiện có <b>@Model.LinkedCustomers</b> khách đã liên kết.
+                    </p>
+                    <form asp-action="RunReminders" method="post" class="d-flex flex-wrap align-items-center gap-3">
+                        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-send"></i> Chạy nhắc ngay</button>
+                        <div class="form-check mb-0">
+                            <input class="form-check-input" type="checkbox" name="ignoreCooldown" value="true" id="ignoreCooldown" />
+                            <label class="form-check-label small" for="ignoreCooldown">Bỏ qua giới hạn (để demo)</label>
+                        </div>
+                    </form>
+
+                    @if (Model.RecentReminders.Count > 0)
+                    {
+                        <div class="table-responsive mt-3">
+                            <table class="table table-sm align-middle mb-0 small">
+                                <thead><tr><th>Lúc</th><th>Xe</th><th>Hạng mục</th><th>Kết quả</th></tr></thead>
+                                <tbody>
+                                @foreach (var r in Model.RecentReminders)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap">@r.SentAt.ToString("dd/MM HH:mm")</td>
+                                        <td>@(r.UserVehicle?.DisplayName ?? "-")</td>
+                                        <td>@(MaintenanceSchedule.Find(r.ItemKey)?.Name ?? r.ItemKey)</td>
+                                        <td>
+                                            @if (r.Sent)
+                                            {
+                                                <span class="badge bg-success">Đã gửi</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger" title="@r.Error">Lỗi</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <form asp-action="Disconnect" method="post" class="mb-4"
+                  onsubmit="return confirm('Ngắt kết nối bot Zalo? Khách nhắn cho bot sẽ không được trả lời nữa.');">
+                <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Ngắt kết nối bot</button>
+            </form>
+        }
+    }
+
+    @if (conn is not { FromDatabase: true })
+    {
+        <form asp-action="Connect" method="post" class="card shadow-sm mb-3">
+            <div class="card-header fw-semibold">Kết nối bot</div>
+            <div class="card-body">
+                <ol class="small text-muted ps-3">
+                    <li>Trên Zalo, tìm OA <b>Zalo Bot Manager</b> → <b>Tạo bot</b>. Zalo nhắn về <b>Bot Token</b>.</li>
+                    <li>Mở ngrok: <code>ngrok http 5157</code>, chép địa chỉ <code>https://….ngrok-free.app</code>.</li>
+                    <li>Dán cả hai vào đây rồi bấm Kết nối. Web tự kiểm tra bot và đăng ký webhook.</li>
+                </ol>
+                <div class="mb-3">
+                    <label class="form-label" for="botToken">Bot Token</label>
+                    <input class="form-control font-monospace" id="botToken" name="botToken" type="password"
+                           autocomplete="off" required />
+                    <div class="form-text">Token được mã hóa trước khi lưu vào database.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="publicBaseUrl">Địa chỉ https công khai của web</label>
+                    <input class="form-control font-monospace" id="publicBaseUrl" name="publicBaseUrl"
+                           value="@Model.PublicBaseUrl" placeholder="https://xxxx.ngrok-free.app" required />
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-link-45deg"></i> Kết nối</button>
+            </div>
+        </form>
+    }
+</div>

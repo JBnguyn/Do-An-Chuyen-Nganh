@@ -1,0 +1,61 @@
+/* =====================================================================
+   H AUTO - bỏ hẳn màu đỏ: đổi màu "danger" của Bootstrap thành xám.
+   Ảnh hưởng: nút Xóa (btn-danger), chữ lỗi (text-danger), huy hiệu (bg-danger),
+   thông báo lỗi (alert-danger), viền ô nhập sai (is-invalid)...
+   File này phải nạp SAU bootstrap.css trong layout.
+   ===================================================================== */
+:root, [data-bs-theme=light] {
+  --bs-danger: #4b5563;
+  --bs-danger-rgb: 75, 85, 99;
+  --bs-danger-text-emphasis: #1f2937;
+  --bs-danger-bg-subtle: #f3f4f6;
+  --bs-danger-border-subtle: #d1d5db;
+  --bs-red: #4b5563;
+  --bs-form-invalid-color: #374151;
+  --bs-form-invalid-border-color: #6b7280;
+}
+
+/* Nút đỏ -> xám đậm */
+.btn-danger {
+  --bs-btn-bg: #4b5563;
+  --bs-btn-border-color: #4b5563;
+  --bs-btn-hover-bg: #374151;
+  --bs-btn-hover-border-color: #374151;
+  --bs-btn-focus-shadow-rgb: 75, 85, 99;
+  --bs-btn-active-bg: #1f2937;
+  --bs-btn-active-border-color: #1f2937;
+  --bs-btn-disabled-bg: #4b5563;
+  --bs-btn-disabled-border-color: #4b5563;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #4b5563;
+  --bs-btn-border-color: #4b5563;
+  --bs-btn-hover-bg: #4b5563;
+  --bs-btn-hover-border-color: #4b5563;
+  --bs-btn-focus-shadow-rgb: 75, 85, 99;
+  --bs-btn-active-bg: #374151;
+  --bs-btn-active-border-color: #374151;
+  --bs-btn-disabled-color: #4b5563;
+  --bs-btn-disabled-border-color: #4b5563;
+}
+
+/* Thông báo lỗi, chữ / nền / viền "danger" */
+.alert-danger {
+  --bs-alert-color: #1f2937;
+  --bs-alert-bg: #f3f4f6;
+  --bs-alert-border-color: #d1d5db;
+  --bs-alert-link-color: #111827;
+}
+.text-danger { color: #4b5563 !important; }
+.bg-danger { background-color: #4b5563 !important; }
+.border-danger { border-color: #4b5563 !important; }
+.link-danger { color: #4b5563 !important; }
+.list-group-item-danger { --bs-list-group-color: #1f2937; --bs-list-group-bg: #f3f4f6; }
+.table-danger { --bs-table-bg: #f3f4f6; --bs-table-color: #1f2937; }
+
+/* Lỗi kiểm tra form (ASP.NET validation) */
+.field-validation-error, .validation-summary-errors { color: #374151; }
+.input-validation-error, .form-control.is-invalid, .form-select.is-invalid { border-color: #6b7280 !important; }
+.form-control.is-invalid:focus, .form-select.is-invalid:focus { box-shadow: 0 0 0 .25rem rgba(75, 85, 99, .25) !important; }
+.dropdown-item.text-danger:active { background-color: #e5e7eb; }

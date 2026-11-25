@@ -1,6 +1,6 @@
 # Cơ sở dữ liệu
 
-- Hệ quản trị: SQL Server LocalDB, tên CSDL `AutoPartsManagementDb` (chuỗi kết nối trong `AutoPartsManagement.Web/appsettings.json`).
+- Hệ quản trị: SQL Server LocalDB, tên CSDL `AutoPartsManagementDb` (chuỗi kết nối trong `web/appsettings.json`).
 - ORM: Entity Framework Core 10, code-first.
 - Khi web khởi động, `DbSeeder.SeedAsync` tạo dữ liệu mẫu và `IdentitySeeder.SeedAsync` tạo vai trò + tài khoản mẫu.
 
@@ -30,7 +30,7 @@ erDiagram
 | Chatbot | `BotSettings`, `Faqs`, `ChatConversations`, `ConversationMessages` |
 | Tài khoản | các bảng `AspNet*` của ASP.NET Identity |
 
-Chi tiết cột xem trong `AutoPartsManagement.Data/Models/`.
+Chi tiết cột xem trong `data/Models/`.
 
 ## Lịch sử migration
 

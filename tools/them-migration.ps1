@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 dotnet ef migrations add $Name `
-    --project (Join-Path $root 'AutoPartsManagement.Data') `
-    --startup-project (Join-Path $root 'AutoPartsManagement.Web') `
+    --project (Join-Path $root 'data') `
+    --startup-project (Join-Path $root 'web') `
     --output-dir Migrations
 exit $LASTEXITCODE
