@@ -1,7 +1,8 @@
 namespace AutoPartsManagement.Services.Interfaces;
 
 /// <summary>Hoạt động của một tài khoản (hiện ở trang Quản lý tài khoản).</summary>
-public record UserActivity(int Orders, decimal TotalSpent, int Vehicles, bool ZaloLinked, string? CustomerName, string? Phone);
+public record UserActivity(int Orders, decimal TotalSpent, int Vehicles, bool ZaloLinked, string? CustomerName, string? Phone,
+    string? ZaloName = null);
 
 /// <summary>Những gì đã dọn khi xóa một tài khoản.</summary>
 public record UserDeletionSummary(int OrdersKept, int VehiclesDeleted, int ConversationsDeleted, bool ZaloUnlinked);

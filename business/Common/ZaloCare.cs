@@ -86,6 +86,21 @@ public static class ZaloCare
         return t >= SendFrom && t < SendUntil;
     }
 
+    /// <summary>
+    /// Câu bot nhắn khách sau khi liên kết Zalo với tài khoản web.
+    /// <paramref name="byStaff"/> = true: nhân viên cửa hàng liên kết thay khách (khách không tự nhắn mã).
+    /// </summary>
+    public static string LinkedMessage(IReadOnlyCollection<UserVehicle> vehicles, bool byStaff)
+    {
+        var head = byStaff
+            ? "Cửa hàng đã liên kết Zalo này với tài khoản của bạn trên web."
+            : "Đã liên kết Zalo với tài khoản của bạn!";
+        return vehicles.Count == 0
+            ? head + " Bạn thêm xe ở trang \"Xe của tôi\" để mình nhắc lịch bảo dưỡng qua Zalo nha."
+            : head + $" Từ giờ xe {string.Join(", ", vehicles.Select(v => v.DisplayName))} " +
+              "tới hạn bảo dưỡng là mình nhắn nhắc ở đây. Xe có triệu chứng lạ (kêu, rung, khó nổ...) thì cứ tả cho mình nghe nha.";
+    }
+
     /// <summary>Mã liên kết: đúng 6 chữ số (khách có thể gõ kèm chữ "mã", dấu cách...).</summary>
     public static string? ReadLinkCode(string? text)
     {

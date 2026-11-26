@@ -1,0 +1,128 @@
+/* =====================================================================
+   H AUTO - bố cục trang quản trị: menu dọc bên trái + thanh trên.
+   Màn hình >= 992px: menu cố định bên trái. Nhỏ hơn: menu trượt ra khi bấm nút ☰.
+   Màu nhấn cam (--admin-accent) chỉ dùng cho logo và mục đang mở.
+   ===================================================================== */
+:root {
+  --admin-sidebar-w: 240px;
+  --admin-sidebar-bg: #111827;
+  --admin-sidebar-hover: #1f2937;
+  --admin-sidebar-text: #9ca3af;
+  --admin-sidebar-muted: #6b7280;
+  --admin-accent: #f59e0b;
+  --admin-page-bg: #f6f7f9;
+  --admin-topbar-h: 56px;
+}
+
+.admin-body { margin-bottom: 0; background: var(--admin-page-bg); }
+
+.admin-shell { display: flex; min-height: 100vh; }
+
+/* ----- Menu dọc ----- */
+.admin-sidebar {
+  --bs-offcanvas-width: 260px;
+  --bs-offcanvas-bg: var(--admin-sidebar-bg);
+  color: var(--admin-sidebar-text);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-brand {
+  display: flex; align-items: center; justify-content: space-between;
+  height: var(--admin-topbar-h);
+  padding: 0 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, .06);
+}
+.admin-brand a { color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; letter-spacing: .02em; }
+.admin-brand a i { color: var(--admin-accent); margin-right: .35rem; }
+
+.admin-nav { flex: 1; overflow-y: auto; padding: .5rem .75rem 1rem; }
+
+.admin-nav-group {
+  margin: 1rem .5rem .35rem;
+  font-size: .72rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: .06em;
+  color: var(--admin-sidebar-muted);
+}
+.admin-nav-group:first-child { margin-top: .5rem; }
+
+.admin-nav-link {
+  display: flex; align-items: center; gap: .65rem;
+  padding: .5rem .65rem;
+  margin-bottom: 2px;
+  border-radius: 8px;
+  color: var(--admin-sidebar-text);
+  font-size: .92rem;
+  text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.admin-nav-link i { font-size: 1.05rem; width: 1.2rem; text-align: center; }
+.admin-nav-link:hover { background: var(--admin-sidebar-hover); color: #fff; }
+.admin-nav-link.active { background: var(--admin-sidebar-hover); color: #fff; font-weight: 500; }
+.admin-nav-link.active i { color: var(--admin-accent); }
+.admin-nav-link .badge { font-size: .7rem; }
+
+.admin-sidebar-foot { padding: .75rem; border-top: 1px solid rgba(255, 255, 255, .06); }
+
+@media (min-width: 992px) {
+  .admin-shell .admin-sidebar {
+    position: sticky !important;
+    top: 0;
+    flex: 0 0 var(--admin-sidebar-w);
+    width: var(--admin-sidebar-w) !important;
+    height: 100vh !important;
+    background-color: var(--admin-sidebar-bg) !important;
+  }
+}
+
+/* ----- Phần nội dung ----- */
+.admin-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.admin-topbar {
+  position: sticky; top: 0; z-index: 1020;
+  display: flex; align-items: center; gap: .75rem;
+  height: var(--admin-topbar-h);
+  padding: 0 1.25rem;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+}
+.admin-topbar-title {
+  flex: 1; min-width: 0;
+  font-weight: 600; color: #111827;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.admin-menu-btn, .admin-user {
+  display: inline-flex; align-items: center; gap: .45rem;
+  border: 0; background: transparent; color: #374151;
+  border-radius: 8px; padding: .35rem .5rem;
+}
+.admin-menu-btn { font-size: 1.5rem; padding: .1rem .4rem; }
+.admin-menu-btn:hover, .admin-user:hover, .admin-user[aria-expanded="true"] { background: #f3f4f6; }
+
+.admin-avatar {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 2rem; height: 2rem; border-radius: 50%;
+  background: var(--admin-sidebar-bg); color: #fff;
+  font-size: .85rem; font-weight: 600;
+}
+
+.admin-topbar-link {
+  align-items: center; gap: .35rem;
+  padding: .35rem .65rem; border-radius: 8px;
+  color: #4b5563; font-size: .9rem; text-decoration: none;
+}
+.admin-topbar-link:hover { background: #f3f4f6; color: #111827; }
+
+.admin-content { flex: 1; padding: 1.5rem 1.5rem 2rem; }
+
+.admin-footer {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid #e5e7eb;
+  color: #6b7280; font-size: .85rem;
+}
+
+@media (max-width: 575.98px) {
+  .admin-topbar { padding: 0 .75rem; }
+  .admin-content { padding: 1rem .75rem 1.5rem; }
+}

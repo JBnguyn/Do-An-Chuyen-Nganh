@@ -70,7 +70,7 @@
                 </li>
                 <li class="list-group-item d-flex justify-content-between"><span>Xe đã khai</span><b>@Model.Activity.Vehicles</b></li>
                 <li class="list-group-item d-flex justify-content-between">
-                    <span>Liên kết Zalo</span><b>@(Model.Activity.ZaloLinked ? "Đã liên kết" : "Chưa")</b>
+                    <span>Liên kết Zalo</span><b>@(Model.Activity.ZaloLinked ? "Đã liên kết" + (Model.Activity.ZaloName != null ? " · " + Model.Activity.ZaloName : "") : "Chưa")</b>
                 </li>
                 @if (Model.Activity.CustomerName != null)
                 {

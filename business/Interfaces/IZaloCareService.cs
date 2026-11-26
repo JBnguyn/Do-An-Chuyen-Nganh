@@ -10,6 +10,9 @@ public record ReminderItem(MaintenanceStatus Status, DateTime DueDate);
 /// <summary>Một xe cần nhắc bảo dưỡng qua Zalo: gửi cho ai, những hạng mục nào, gợi ý phụ tùng nào.</summary>
 public record ReminderPlan(ZaloAccountLink Link, UserVehicle Vehicle, List<ReminderItem> Items, List<Product> Suggestions);
 
+/// <summary>Tài khoản khách để Admin chọn khi liên kết Zalo (ở Hộp thư).</summary>
+public record LinkableAccount(string UserId, string UserName, string? CustomerName, string? Phone, int Vehicles, string? LinkedZaloName);
+
 /// <summary>
 /// "Chăm sóc xe qua Zalo": liên kết tài khoản web với Zalo, tìm xe tới hạn bảo dưỡng để bot tự nhắc,
 /// ghi lại lịch sử nhắc, và xử lý khi khách trả lời ("thay rồi", số km mới).
@@ -23,6 +26,21 @@ public interface IZaloCareService
     Task LinkAsync(string userId, string chatId, string? zaloName);
 
     Task UnlinkAsync(string userId);
+
+    /// <summary>
+    /// Admin liên kết thay khách: nối chat Zalo (khách đã nhắn bot ít nhất một tin) với tài khoản khách.
+    /// Không cho liên kết với tài khoản Admin hoặc tài khoản không tồn tại.
+    /// </summary>
+    Task<ServiceResult> AdminLinkAsync(string userId, string chatId, string? zaloName);
+
+    /// <summary>Hủy liên kết của một chat Zalo (Admin chọn nhầm tài khoản).</summary>
+    Task<ServiceResult> UnlinkChatAsync(string chatId);
+
+    /// <summary>
+    /// Tìm tài khoản khách (không gồm Admin) theo tên đăng nhập, email, tên hoặc số điện thoại nhận hàng.
+    /// Không nhập gì thì trả các tài khoản mới nhất.
+    /// </summary>
+    Task<List<LinkableAccount>> SearchAccountsAsync(string? term, int take = 10);
 
     Task<int> CountLinksAsync();
 

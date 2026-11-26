@@ -71,8 +71,12 @@ thì bot hỏi lại một câu ("kêu lúc phanh, qua ổ gà hay đánh lái?"
 
 ### Bot Zalo tự nhắc bảo dưỡng
 
-1. Khách vào **Xe của tôi** trên web → **Lấy mã liên kết Zalo** → nhắn mã 6 số cho bot (mã dùng 15 phút).
-   Bot trả lời "Đã liên kết". Bảng `ZaloAccountLinks`.
+1. Liên kết Zalo với tài khoản web (bảng `ZaloAccountLinks`), một trong hai cách:
+   - **Khách tự làm:** vào **Xe của tôi** → **Lấy mã liên kết Zalo** → nhắn mã 6 số cho bot (mã dùng 15 phút). Bot trả lời "Đã liên kết".
+   - **Admin làm thay** (khách không rành công nghệ): khách nhắn bot một tin bất kỳ (Zalo chỉ cho bot nhắn tới người đã nhắn bot trước).
+     Admin vào **Hộp thư** → mở hội thoại Zalo → khung **Liên kết tài khoản** → tìm tài khoản (tên đăng nhập, email, tên, SĐT) → **Liên kết**.
+     Bot nhắn báo cho khách. Chọn nhầm thì bấm **Hủy liên kết**. Không liên kết được với tài khoản Admin.
+     Code: `ZaloCareService.AdminLinkAsync` / `UnlinkChatAsync` / `SearchAccountsAsync`, `InboxController.LinkAccount` / `UnlinkAccount`.
 2. Hệ thống **ước tính ngày tới hạn** của từng hạng mục: số km còn lại / số km xe chạy mỗi ngày (tính từ lần bảo dưỡng
    gần nhất tới lần cập nhật km; chưa đủ dữ liệu thì coi 40 km/ngày), hoặc theo tháng với hạng mục tính theo thời gian.
    `ZaloReminderJob` quét lúc 9:00 mỗi ngày nhưng chỉ nhắn **một lần cho mỗi lần tới hạn, khi còn khoảng 7 ngày**

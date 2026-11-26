@@ -50,6 +50,72 @@ public class ZaloCareService : IZaloCareService
 
     public Task<int> CountLinksAsync() => _db.ZaloAccountLinks.CountAsync();
 
+    public async Task<ServiceResult> AdminLinkAsync(string userId, string chatId, string? zaloName)
+    {
+        if (string.IsNullOrWhiteSpace(chatId)) return ServiceResult.Failure("Cuộc trò chuyện này không phải từ Zalo.");
+
+        var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null) return ServiceResult.Failure("Không tìm thấy tài khoản.");
+        if (await AdminIds().ContainsAsync(userId))
+            return ServiceResult.Failure("Không liên kết Zalo của khách với tài khoản Admin.");
+
+        await LinkAsync(userId, chatId, zaloName);
+        return ServiceResult.Success($"Đã liên kết Zalo với tài khoản {user.UserName}.");
+    }
+
+    public async Task<ServiceResult> UnlinkChatAsync(string chatId)
+    {
+        var links = await _db.ZaloAccountLinks.Where(l => l.ChatId == chatId).ToListAsync();
+        if (links.Count == 0) return ServiceResult.Failure("Zalo này chưa liên kết với tài khoản nào.");
+        _db.ZaloAccountLinks.RemoveRange(links);
+        await _db.SaveChangesAsync();
+        return ServiceResult.Success("Đã hủy liên kết Zalo.");
+    }
+
+    public async Task<List<LinkableAccount>> SearchAccountsAsync(string? term, int take = 10)
+    {
+        var adminIds = AdminIds();
+        var users = _db.Users.AsNoTracking().Where(u => !adminIds.Contains(u.Id));
+
+        if (!string.IsNullOrWhiteSpace(term))
+        {
+            var t = term.Trim();
+            var byCustomer = _db.Customers.Where(c => c.UserId != null && (c.Name.Contains(t) || c.Phone.Contains(t)))
+                .Select(c => c.UserId!);
+            users = users.Where(u => u.UserName!.Contains(t)
+                                     || (u.Email != null && u.Email.Contains(t))
+                                     || (u.PhoneNumber != null && u.PhoneNumber.Contains(t))
+                                     || byCustomer.Contains(u.Id));
+        }
+
+        var found = await users.OrderBy(u => u.UserName).Take(take)
+            .Select(u => new { u.Id, u.UserName })
+            .ToListAsync();
+        var ids = found.Select(u => u.Id).ToList();
+
+        var customers = await _db.Customers.AsNoTracking().Where(c => c.UserId != null && ids.Contains(c.UserId))
+            .Select(c => new { UserId = c.UserId!, c.Name, c.Phone }).ToListAsync();
+        var vehicles = await _db.UserVehicles.AsNoTracking().Where(v => ids.Contains(v.UserId))
+            .GroupBy(v => v.UserId).Select(g => new { UserId = g.Key, Count = g.Count() }).ToListAsync();
+        var links = await _db.ZaloAccountLinks.AsNoTracking().Where(l => ids.Contains(l.UserId)).ToListAsync();
+
+        return found.Select(u =>
+        {
+            var c = customers.FirstOrDefault(x => x.UserId == u.Id);
+            var link = links.FirstOrDefault(l => l.UserId == u.Id);
+            return new LinkableAccount(u.Id, u.UserName ?? u.Id, c?.Name, c?.Phone,
+                vehicles.FirstOrDefault(v => v.UserId == u.Id)?.Count ?? 0,
+                link == null ? null : link.ZaloName ?? link.ChatId);
+        }).ToList();
+    }
+
+    /// <summary>Id các tài khoản có vai trò Admin.</summary>
+    private IQueryable<string> AdminIds() =>
+        from ur in _db.UserRoles
+        join r in _db.Roles on ur.RoleId equals r.Id
+        where r.Name == "Admin"
+        select ur.UserId;
+
     public async Task<List<ReminderPlan>> PlanRemindersAsync(DateTime now, bool ignoreCooldown = false)
     {
         var plans = new List<ReminderPlan>();

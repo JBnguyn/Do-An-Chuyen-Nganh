@@ -12,111 +12,103 @@
     <link rel="stylesheet" href="~/css/notifications.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/AutoPartsManagement.Web.styles.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/theme-gray.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
 </head>
-<body>
-    @{
-        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
-        string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
-    }
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Shop" asp-action="Index">
-                    <i class="bi bi-gear-wide-connected text-secondary"></i> H AUTO
-                </a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Mở menu">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Shop" asp-action="Index"><i class="bi bi-shop"></i> Cửa hàng</a>
-                        </li>
-                        @* Menu quản trị: chỉ hiện khi đăng nhập bằng tài khoản Admin *@
-                        @if (User.IsInRole(AppRoles.Admin))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index">
-                                    <i class="bi bi-speedometer2"></i> Tổng quan
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Orders")" asp-area="" asp-controller="Orders" asp-action="Index">
-                                    <i class="bi bi-clipboard-check"></i> Đơn hàng
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Inbox")" asp-area="" asp-controller="Inbox" asp-action="Index">
-                                    <i class="bi bi-chat-square-text"></i> Hộp thư
-                                    @await Component.InvokeAsync("InboxBadge")
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Users")" asp-area="" asp-controller="Users" asp-action="Index">
-                                    <i class="bi bi-people"></i> Tài khoản
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Imports")" asp-area="" asp-controller="Imports" asp-action="Index">
-                                    <i class="bi bi-box-arrow-in-down"></i> Nhập kho
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Products")" asp-area="" asp-controller="Products" asp-action="Index">
-                                    <i class="bi bi-box-seam"></i> Phụ tùng
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Categories")" asp-area="" asp-controller="Categories" asp-action="Index">
-                                    <i class="bi bi-tags"></i> Danh mục
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Brands")" asp-area="" asp-controller="Brands" asp-action="Index">
-                                    <i class="bi bi-award"></i> Hãng sản xuất
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Suppliers")" asp-area="" asp-controller="Suppliers" asp-action="Index">
-                                    <i class="bi bi-truck"></i> Nhà cung cấp
-                                </a>
-                            </li>
-                                                        <li class="nav-item">
-                                <a class="nav-link @Active("BotSettings")" asp-area="" asp-controller="BotSettings" asp-action="Index">
-                                    <i class="bi bi-robot"></i> Cấu hình bot
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Active("Zalo")" asp-area="" asp-controller="Zalo" asp-action="Index">
-                                    <i class="bi bi-chat-dots"></i> Zalo
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                    <div class="d-flex align-items-center gap-2">
+@if (User.IsInRole(AppRoles.Admin))
+{
+    @* Trang quản trị: menu dọc bên trái (trên điện thoại thành menu trượt), thanh trên có tiêu đề trang, chuông, tài khoản *@
+    <body class="admin-body">
+        <div class="admin-shell">
+            <partial name="_AdminSidebar" />
+            <div class="admin-main">
+                <header class="admin-topbar">
+                    <button class="admin-menu-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#adminSidebar"
+                            aria-controls="adminSidebar" aria-label="Mở menu">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <div class="admin-topbar-title">@ViewData["Title"]</div>
+                    <div class="d-flex align-items-center gap-1">
+                        <a class="admin-topbar-link d-none d-md-inline-flex" asp-area="" asp-controller="Shop" asp-action="Index" title="Xem cửa hàng như khách">
+                            <i class="bi bi-shop"></i> <span>Xem cửa hàng</span>
+                        </a>
                         <partial name="_NotificationBell" />
-                        <partial name="_LoginPartial" />
+                        <div class="dropdown">
+                            <button class="admin-user" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="admin-avatar">@((User.Identity?.Name ?? "A")[..1].ToUpperInvariant())</span>
+                                <span class="d-none d-sm-inline">@User.Identity?.Name</span>
+                                <i class="bi bi-chevron-down small"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">
+                                        <i class="bi bi-person-gear"></i> Tài khoản của tôi
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                        <button type="submit" class="dropdown-item"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </header>
+                <main role="main" class="admin-content">
+                    <partial name="_Alerts" />
+                    @RenderBody()
+                </main>
+                <footer class="admin-footer">&copy; 2026 - H AUTO - Hệ thống quản lý kho phụ tùng ô tô</footer>
+            </div>
+        </div>
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+}
+else
+{
+    <body>
+        <header>
+            <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
+                <div class="container-fluid">
+                    <a class="navbar-brand fw-bold" asp-area="" asp-controller="Shop" asp-action="Index">
+                        <i class="bi bi-gear-wide-connected text-secondary"></i> H AUTO
+                    </a>
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
+                            aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Mở menu">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Shop" asp-action="Index"><i class="bi bi-shop"></i> Cửa hàng</a>
+                            </li>
+                        </ul>
+                        <div class="d-flex align-items-center gap-2">
+                            <partial name="_LoginPartial" />
+                        </div>
                     </div>
                 </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            <partial name="_Alerts" />
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
+            </nav>
+        </header>
         <div class="container">
-            &copy; 2026 - H AUTO - Hệ thống quản lý kho phụ tùng ô tô
+            <main role="main" class="pb-3">
+                <partial name="_Alerts" />
+                @RenderBody()
+            </main>
         </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
+
+        <footer class="border-top footer text-muted">
+            <div class="container">
+                &copy; 2026 - H AUTO - Hệ thống quản lý kho phụ tùng ô tô
+            </div>
+        </footer>
+        <script src="~/lib/jquery/dist/jquery.min.js"></script>
+        <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="~/js/site.js" asp-append-version="true"></script>
+        @await RenderSectionAsync("Scripts", required: false)
+    </body>
+}
 </html>

@@ -37,19 +37,21 @@ public class UserAccountService : IUserAccountService
             .ToListAsync();
         var linked = await _db.ZaloAccountLinks.AsNoTracking()
             .Where(l => ids.Contains(l.UserId))
-            .Select(l => l.UserId)
+            .Select(l => new { l.UserId, Name = l.ZaloName ?? l.ChatId })
             .ToListAsync();
 
         return ids.Distinct().ToDictionary(id => id, id =>
         {
             var c = customers.FirstOrDefault(x => x.UserId == id);
+            var zalo = linked.FirstOrDefault(l => l.UserId == id);
             return new UserActivity(
                 c?.Orders ?? 0,
                 c?.Spent ?? 0,
                 vehicles.FirstOrDefault(v => v.UserId == id)?.Count ?? 0,
-                linked.Contains(id),
+                zalo != null,
                 c?.Name,
-                c?.Phone);
+                c?.Phone,
+                zalo?.Name);
         });
     }
 

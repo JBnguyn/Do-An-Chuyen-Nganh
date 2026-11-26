@@ -1,9 +1,13 @@
 @model ChatConversation
+@using AutoPartsManagement.Services.Interfaces
 @{
     ViewData["Title"] = $"Hội thoại #{Model.Id}";
     var orders = ViewData["Orders"] as List<Order> ?? new();
     var state = ViewData["State"] as ChatState ?? new ChatState();
     var human = Model.Mode == ChatMode.Human;
+    var accounts = ViewData["Accounts"] as List<LinkableAccount>;
+    var linkedUser = ViewData["LinkedUser"] as string;
+    var accountSearch = ViewData["AccountSearch"] as string;
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -78,6 +82,71 @@
                 }
             </ul>
         </div>
+
+        @if (accounts != null)
+        {
+            <div class="card shadow-sm mb-3" id="zalo-link">
+                <div class="card-header fw-semibold"><i class="bi bi-link-45deg"></i> Liên kết tài khoản</div>
+                @if (linkedUser != null)
+                {
+                    <div class="card-body small">
+                        <div class="mb-2">
+                            Zalo này đã liên kết với tài khoản <b>@linkedUser</b>.
+                            Bot biết xe của khách và tự nhắc bảo dưỡng qua Zalo.
+                        </div>
+                        <form method="post" asp-action="UnlinkAccount" asp-route-id="@Model.Id"
+                              onsubmit="return confirm('Hủy liên kết Zalo này với tài khoản web?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm"><i class="bi bi-x-circle"></i> Hủy liên kết</button>
+                        </form>
+                    </div>
+                }
+                else
+                {
+                    <div class="card-body small">
+                        <p class="text-muted mb-2">
+                            Chọn tài khoản web của khách để bot biết xe của khách và tự nhắc bảo dưỡng.
+                            Khách không cần tự nhắn mã liên kết.
+                        </p>
+                        <form method="get" asp-action="Detail" asp-route-id="@Model.Id" asp-fragment="zalo-link" class="input-group input-group-sm mb-2">
+                            <input type="search" name="accountSearch" value="@accountSearch" class="form-control"
+                                   placeholder="Tên đăng nhập, tên, số điện thoại..." />
+                            <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
+                        </form>
+                        @if (accounts.Count == 0)
+                        {
+                            <div class="text-muted">Không tìm thấy tài khoản khách nào.</div>
+                        }
+                        else
+                        {
+                            <div class="list-group">
+                                @foreach (var a in accounts)
+                                {
+                                    <div class="list-group-item d-flex justify-content-between align-items-center gap-2">
+                                        <span>
+                                            <b>@a.UserName</b>
+                                            @if (a.CustomerName != null)
+                                            {
+                                                <br /><span class="text-muted">@a.CustomerName @(string.IsNullOrEmpty(a.Phone) ? "" : "· " + a.Phone)</span>
+                                            }
+                                            <br /><span class="text-muted">@a.Vehicles xe</span>
+                                            @if (a.LinkedZaloName != null)
+                                            {
+                                                <span class="text-warning-emphasis" title="Liên kết mới sẽ thay liên kết cũ"> · đang nối Zalo @a.LinkedZaloName</span>
+                                            }
+                                        </span>
+                                        <form method="post" asp-action="LinkAccount" asp-route-id="@Model.Id"
+                                              onsubmit="return confirm(this.dataset.confirm);" data-confirm="Liên kết Zalo này với tài khoản @a.UserName?">
+                                            <input type="hidden" name="userId" value="@a.UserId" />
+                                            <button type="submit" class="btn btn-primary btn-sm text-nowrap"><i class="bi bi-link"></i> Liên kết</button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
 
         <div class="card shadow-sm">
             <div class="card-header fw-semibold"><i class="bi bi-receipt"></i> Đơn của khách</div>

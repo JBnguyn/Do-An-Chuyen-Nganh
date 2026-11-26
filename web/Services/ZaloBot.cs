@@ -278,11 +278,7 @@ public class ZaloBot
                        "Bạn vào trang \"Xe của tôi\" trên web lấy mã mới rồi nhắn lại cho mình nha.";
 
             await _care.LinkAsync(webUserId, incoming.ChatId, incoming.DisplayName);
-            var vehicles = await _maintenance.GetVehiclesAsync(webUserId);
-            return vehicles.Count == 0
-                ? "Đã liên kết Zalo với tài khoản của bạn! Bạn thêm xe ở trang \"Xe của tôi\" để mình nhắc lịch bảo dưỡng qua Zalo nha."
-                : $"Đã liên kết Zalo với tài khoản của bạn! Từ giờ xe {string.Join(", ", vehicles.Select(v => v.DisplayName))} " +
-                  "tới hạn bảo dưỡng là mình nhắn nhắc ở đây. Xe có triệu chứng lạ (kêu, rung, khó nổ...) thì cứ tả cho mình nghe nha.";
+            return ZaloCare.LinkedMessage(await _maintenance.GetVehiclesAsync(webUserId), byStaff: false);
         }
 
         var link = await _care.GetLinkByChatAsync(incoming.ChatId);

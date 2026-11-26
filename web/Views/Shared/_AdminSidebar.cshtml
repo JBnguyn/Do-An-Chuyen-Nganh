@@ -1,0 +1,66 @@
+@* Menu dọc của trang quản trị, chia nhóm. Màn hình lớn: cố định bên trái. Điện thoại: menu trượt (offcanvas). *@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Active(string name) => string.Equals(controller, name, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<aside class="admin-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="adminSidebar" aria-labelledby="adminSidebarLabel">
+    <div class="admin-brand">
+        <a asp-area="" asp-controller="Dashboard" asp-action="Index" id="adminSidebarLabel">
+            <i class="bi bi-gear-wide-connected"></i> H AUTO
+        </a>
+        <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#adminSidebar" aria-label="Đóng menu"></button>
+    </div>
+
+    <nav class="admin-nav">
+        <div class="admin-nav-group">Bán hàng</div>
+        <a class="admin-nav-link @Active("Dashboard")" asp-area="" asp-controller="Dashboard" asp-action="Index">
+            <i class="bi bi-speedometer2"></i> Tổng quan
+        </a>
+        <a class="admin-nav-link @Active("Orders")" asp-area="" asp-controller="Orders" asp-action="Index">
+            <i class="bi bi-clipboard-check"></i> Đơn hàng
+        </a>
+        <a class="admin-nav-link @Active("Inbox")" asp-area="" asp-controller="Inbox" asp-action="Index">
+            <i class="bi bi-chat-square-text"></i> Hộp thư
+            <span class="ms-auto">@await Component.InvokeAsync("InboxBadge")</span>
+        </a>
+
+        <div class="admin-nav-group">Kho hàng</div>
+        <a class="admin-nav-link @Active("Products")" asp-area="" asp-controller="Products" asp-action="Index">
+            <i class="bi bi-box-seam"></i> Phụ tùng
+        </a>
+        <a class="admin-nav-link @Active("Imports")" asp-area="" asp-controller="Imports" asp-action="Index">
+            <i class="bi bi-box-arrow-in-down"></i> Nhập kho
+        </a>
+        <a class="admin-nav-link @Active("Categories")" asp-area="" asp-controller="Categories" asp-action="Index">
+            <i class="bi bi-tags"></i> Danh mục
+        </a>
+        <a class="admin-nav-link @Active("Brands")" asp-area="" asp-controller="Brands" asp-action="Index">
+            <i class="bi bi-award"></i> Hãng sản xuất
+        </a>
+        <a class="admin-nav-link @Active("Suppliers")" asp-area="" asp-controller="Suppliers" asp-action="Index">
+            <i class="bi bi-truck"></i> Nhà cung cấp
+        </a>
+
+        <div class="admin-nav-group">Khách hàng</div>
+        <a class="admin-nav-link @Active("Users")" asp-area="" asp-controller="Users" asp-action="Index">
+            <i class="bi bi-people"></i> Tài khoản
+        </a>
+        <a class="admin-nav-link @Active("Notifications")" asp-area="" asp-controller="Notifications" asp-action="Index">
+            <i class="bi bi-bell"></i> Thông báo
+        </a>
+
+        <div class="admin-nav-group">Bot và Zalo</div>
+        <a class="admin-nav-link @Active("BotSettings")" asp-area="" asp-controller="BotSettings" asp-action="Index">
+            <i class="bi bi-robot"></i> Cấu hình bot
+        </a>
+        <a class="admin-nav-link @Active("Zalo")" asp-area="" asp-controller="Zalo" asp-action="Index">
+            <i class="bi bi-chat-dots"></i> Zalo
+        </a>
+    </nav>
+
+    <div class="admin-sidebar-foot">
+        <a class="admin-nav-link" asp-area="" asp-controller="Shop" asp-action="Index">
+            <i class="bi bi-shop"></i> Xem cửa hàng
+        </a>
+    </div>
+</aside>
